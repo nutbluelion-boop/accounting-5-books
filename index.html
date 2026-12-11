@@ -84,7 +84,7 @@ form.card,.card{background:var(--paper);border:1px solid var(--line);border-radi
 .gj td{padding:4px}.gj input,.gj select{min-height:40px}.ind{padding-left:2.2em!important}.ex{font-size:14px;color:var(--mute);font-style:italic}
 .jump{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}.jump a{font-size:14px;color:var(--acc)}
 .cnt{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 18px}
-.cnt div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper)}.cnt b{display:block;font-size:26px}
+.cnt div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper);display:grid;gap:2px}.cnt b{display:block;font-size:26px;line-height:1.2}.cnt .mute{font-size:14px}
 .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 
@@ -312,7 +312,7 @@ function viewHome(){
  const c=k=>post.en.filter(e=>e.j===k).length;
  return `
  <h2>รายการค้าทั้งหมด</h2><p class="hint">เรียงตามวันที่ พร้อมสมุดที่บันทึกและเหตุผล</p>
- <div class="cnt">${Object.keys(JN).map(k=>`<div><span class="mute">${JN[k][0]}</span><b>${c(k)}</b></div>`).join('')}</div>
+ <div class="cnt">${Object.keys(JN).map((k,i)=>`<div><b>${i+1}</b><span>${JN[k][0]}</span><span class="mute">บันทึก ${c(k)} รายการ</span></div>`).join('')}</div>
  <table class="stack"><thead><tr><th>ที่</th><th>วันที่</th><th>รายการค้า</th><th>สมุดที่บันทึก</th><th class="n">จำนวนเงิน</th><th>เหตุผล</th></tr></thead><tbody>${post.en.map((e,i)=>`<tr><td>${i+1}</td><td style="white-space:nowrap">${fd(e.date)}</td><td>${esc(e.desc)}</td><td><a href="#${JN[e.j][2]}">${JN[e.j][0]}</a> <span class="mute">หน้า ${esc(e.pg)}</span></td><td class="n">${f2(Math.max(sumDr(e),sumCr(e)))}</td><td>${esc(e.reason)}</td></tr>`).join('')}</tbody></table>`;
 }
 function viewSetup(){
