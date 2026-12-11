@@ -89,7 +89,7 @@ form.card,.card{background:var(--paper);border:1px solid var(--line);border-radi
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 
 /* มือถือ / iPad */
-.frm{min-width:520px}.tbw .frm{min-width:0}.frm.tl{min-width:780px}.book .frm.wide{min-width:900px}
+.frm{min-width:520px}.tbw .frm,.chk .frm,.frm.cmp{min-width:0}.chk select{margin:0}.chkg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px}.chk{align-content:start}.hand td:first-child{width:46%}.chk .frm input,.chk .frm select{min-height:40px;padding:4px 6px}.frm.tl{min-width:780px}.book .frm.wide{min-width:900px}
 .swipe{display:none;font-size:13px;color:var(--mute);margin:0 0 4px}
 .scroll{-webkit-overflow-scrolling:touch}
 @media(max-width:900px){.two>.book{order:-1}.swipe{display:block}.tabs a{min-height:44px}}
@@ -97,6 +97,8 @@ form.card,.card{background:var(--paper);border:1px solid var(--line);border-radi
 @media print{nav,header .load,form,button,.noprint{display:none!important}.two{grid-template-columns:1fr}}
 </style>
 <main class="band"><div class="wrap" id="app"><p class="mute">กำลังโหลดระบบ… ถ้าหน้านี้ไม่แสดงข้อมูล (เช่น เปิดไฟล์จากแอป Files บน iPhone/iPad) ให้เปิดผ่านลิงก์ในเบราว์เซอร์ Safari หรือ Chrome</p></div></main>
+<style>footer.band{border-top:1px solid var(--line);background:var(--paper);font-size:14px;color:var(--mute)}footer p{margin:0;max-width:900px}</style>
+<footer class="band"><div class="wrap"><p><b>หมายเหตุ:</b> ระบบนี้สร้างโดยใช้ Claude (AI) ช่วยเขียนโปรแกรม และรายการค้าชุดตัวอย่างใช้ AI ช่วยเสนอ ผู้จัดทำตรวจความสมเหตุสมผล ตรวจคำนวณด้วยมือ (แท็บ “ตรวจด้วยมือ”) และทดสอบระบบเอง · ชื่อกิจการ คู่ค้า และรายการค้าทั้งหมดเป็นข้อมูลสมมติ ไม่ใช่ข้อมูลจริงของบุคคลหรือกิจการใด</p></div></footer>
 
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <script>
@@ -107,7 +109,7 @@ const DEF_ACC=[['101','เงินสด','D'],['102','เงินฝากธ
 ['401','ขาย','C'],['402','รับคืนสินค้า','D'],['403','ส่วนลดจ่าย','D'],['501','ซื้อ','D'],['502','ส่งคืนสินค้า','C'],['503','ส่วนลดรับ','C'],['504','ค่าขนส่งเข้า','D'],
 ['511','เงินเดือน','D'],['512','ค่าเช่า','D'],['513','ค่าน้ำค่าไฟ','D'],['514','ค่าโฆษณา','D']];
 const JN={P:['สมุดรายวันซื้อ','ซ','buy'],S:['สมุดรายวันขาย','ข','sell'],CR:['สมุดรายวันรับเงิน','รง','receive'],CP:['สมุดรายวันจ่ายเงิน','จง','pay'],GJ:['สมุดรายวันทั่วไป','ท','general']};
-const TABS=[['g','สมุดรายวัน'],['buy','ซื้อ'],['sell','ขาย'],['receive','รับเงิน'],['pay','จ่ายเงิน'],['general','ทั่วไป'],['g','บัญชีและรายงาน'],['home','รายการค้า'],['ledger','แยกประเภททั่วไป'],['ar','ลูกหนี้ย่อย'],['ap','เจ้าหนี้ย่อย'],['trial','งบทดลอง'],['setup','ตั้งค่า']];
+const TABS=[['g','สมุดรายวัน'],['buy','ซื้อ'],['sell','ขาย'],['receive','รับเงิน'],['pay','จ่ายเงิน'],['general','ทั่วไป'],['g','บัญชีและรายงาน'],['home','รายการค้า'],['ledger','แยกประเภททั่วไป'],['ar','ลูกหนี้ย่อย'],['ap','เจ้าหนี้ย่อย'],['trial','งบทดลอง'],['check','ตรวจด้วยมือ'],['setup','ตั้งค่า']];
 const fresh=()=>({name:'',period:'',acc:DEF_ACC.map(([no,name,side])=>({no,name,side})),cus:[],cre:[],en:[],test:false,seq:1});
 let S,tab='home',gjRows=[],lastDate=today(),post;
 function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
@@ -307,6 +309,36 @@ function viewTrial(){
  <div class="grid3" style="margin-top:18px"><div class="${r2(post.ar-post.arSub)?'alert':'good'}">ลูกหนี้: บัญชีคุม ${f2(post.ar)} / บัญชีย่อย ${f2(post.arSub)}</div><div class="${r2(post.ap-post.apSub)?'alert':'good'}">เจ้าหนี้: บัญชีคุม ${f2(post.ap)} / บัญชีย่อย ${f2(post.apSub)}</div></div>`;
 }
 
+/* ---------- ตรวจสอบความถูกต้องด้วยตนเอง (ข้อ 5.5) ---------- */
+const blankChk=()=>({id:'',rows:[{a:'',dr:'',cr:''},{a:'',dr:'',cr:''},{a:'',dr:'',cr:''}],show:false});
+function viewCheck(){
+ const en=post.en;
+ if(!en.length)return '<h2>ตรวจสอบความถูกต้องด้วยตนเอง</h2><p class="mute">ยังไม่มีรายการ กดปุ่ม “โหลดตัวอย่าง” ก่อน</p>';
+ if(!Array.isArray(S.chk))S.chk=[];while(S.chk.length<5)S.chk.push(blankChk());S.rec=S.rec||{};
+ const eo=sel=>'<option value="">— เลือกรายการค้า —</option>'+en.map((e,i)=>`<option value="${e.id}"${+sel===e.id?' selected':''}>${i+1}. ${fd(e.date)} ${esc(e.desc)}</option>`).join('');
+ const ao=sel=>'<option value="">— บัญชี —</option>'+accOpt(sel);
+ const card=(c,k)=>{const e=en.find(x=>x.id===+c.id);let res='';
+  if(c.show&&e){const mine={},sys={};for(const r of c.rows)if(r.a)mine[r.a]=r2((mine[r.a]||0)+(+r.dr||0)-(+r.cr||0));for(const l of e.lines)sys[l.a]=r2((sys[l.a]||0)+l.dr-l.cr);
+   const keys=[...new Set(Object.keys(sys).concat(Object.keys(mine)))].sort();const side=v=>v>0?'Dr '+f2(v):v<0?'Cr '+f2(-v):'—';
+   const md=r2(c.rows.reduce((s,r)=>s+(+r.dr||0),0)),mcr=r2(c.rows.reduce((s,r)=>s+(+r.cr||0),0));const ok=keys.every(a=>(mine[a]||0)===(sys[a]||0));
+   res=`<div class="scroll"><table class="frm cmp"><thead><tr><th>บัญชี</th><th>คิดด้วยมือ</th><th>ผลในระบบ</th><th>ผล</th></tr></thead><tbody>${keys.map(a=>{const m=mine[a]||0,y=sys[a]||0;return `<tr><td class="w">${esc(a)} ${esc(an(a))}</td><td class="n">${side(m)}</td><td class="n">${side(y)}</td><td class="c">${m===y?'✓ ตรง':'✗ ไม่ตรง'}</td></tr>`}).join('')}</tbody></table></div>
+   <div class="${ok&&md===mcr?'good':'alert'}">${ok?'ตรงกับผลในระบบทุกบัญชี':'ยังไม่ตรงกับผลในระบบ ตรวจบัญชีที่มีเครื่องหมาย ✗'}${md!==mcr?` · ที่คิดด้วยมือ เดบิต ${f2(md)} ไม่เท่าเครดิต ${f2(mcr)}`:''}</div>`}
+  else if(c.show)res='<p class="msg">เลือกรายการค้าก่อน</p>';
+  return `<div class="card chk" data-k="${k}"><h3>ข้อ ${k+1}</h3><select data-c="id">${eo(c.id)}</select>
+  <div class="scroll"><table class="frm hand"><thead><tr><th>บัญชี</th><th>เดบิต</th><th>เครดิต</th></tr></thead><tbody>${c.rows.map((r,i)=>`<tr data-r="${i}"><td><select data-c="a">${ao(r.a)}</select></td><td><input data-c="dr" type="number" step="0.01" min="0" inputmode="decimal" value="${esc(r.dr)}"></td><td><input data-c="cr" type="number" step="0.01" min="0" inputmode="decimal" value="${esc(r.cr)}"></td></tr>`).join('')}</tbody></table></div>
+  <div class="row"><button type="button" class="pri" data-act="chk" data-k="${k}">เทียบผล</button><button type="button" data-act="chkclr" data-k="${k}">ล้างข้อนี้</button></div>${res}</div>`};
+ const done=S.chk.filter(c=>{const e=en.find(x=>x.id===+c.id);if(!c.show||!e)return false;const m={},y={};for(const r of c.rows)if(r.a)m[r.a]=r2((m[r.a]||0)+(+r.dr||0)-(+r.cr||0));for(const l of e.lines)y[l.a]=r2((y[l.a]||0)+l.dr-l.cr);return [...new Set(Object.keys(m).concat(Object.keys(y)))].every(a=>(m[a]||0)===(y[a]||0))}).length;
+ const recT=(list,kind)=>{const sign=kind==='ar'?1:-1,ctl=kind==='ar'?post.ar:post.ap,w=kind==='ar'?'ลูกหนี้':'เจ้าหนี้',hs=r2(list.reduce((s,p)=>s+(+S.rec[p.id]||0),0)),sh=S.recShow;
+  return `<div class="scroll"><table class="frm cmp"><thead><tr><th>ชื่อ${w}</th><th>ยอดที่คิดด้วยมือ</th>${sh?'<th>บัญชีย่อยในระบบ</th><th>ผล</th>':''}</tr></thead><tbody>${list.map(p=>{const y=r2(sign*(post.sb[p.id]||0)),m=r2(+S.rec[p.id]||0);return `<tr><td class="w">${esc(p.name)}</td><td><input data-rc="${esc(p.id)}" type="number" step="0.01" inputmode="decimal" value="${esc(S.rec[p.id]??'')}"></td>${sh?`<td class="n">${f2(y)}</td><td class="c">${m===y?'✓ ตรง':'✗ ไม่ตรง'}</td>`:''}</tr>`}).join('')}
+  <tr class="tot"><td>รวมบัญชีย่อย (คิดด้วยมือ)</td><td class="n">${f2(hs)}</td>${sh?`<td class="n">บัญชีคุม ${f2(ctl)}</td><td class="c">${hs===ctl?'✓ ตรง':'✗ ไม่ตรง'}</td>`:''}</tr></tbody></table></div>`};
+ return `<h2>ตรวจสอบความถูกต้องด้วยตนเอง</h2><p class="hint">ข้อ 5.5 ของโจทย์: เลือกรายการค้าอย่างน้อย 5 รายการ คิดเดบิต/เครดิตด้วยมือแล้วกรอกลงตาราง จากนั้นกด “เทียบผล” ระบบจะบอกว่าตรงกับที่บันทึกไว้หรือไม่ (ข้อมูลที่กรอกเก็บไว้ในเบราว์เซอร์นี้)</p>
+ <div class="${done>=5?'good':'ai'}">เทียบผลแล้วตรง ${done} จาก 5 ข้อ</div>
+ <div class="chkg">${S.chk.map(card).join('')}</div>
+ <h3 style="margin-top:26px">กระทบยอดบัญชีย่อยกับบัญชีคุม</h3><p class="hint">คิดยอดคงเหลือของลูกหนี้และเจ้าหนี้แต่ละรายด้วยมือ แล้วกด “เทียบผล”</p>
+ <div class="grid3"><div class="card"><h3>ลูกหนี้ (บัญชีคุม 103)</h3>${recT(S.cus,'ar')}</div><div class="card"><h3>เจ้าหนี้ (บัญชีคุม 201)</h3>${recT(S.cre,'ap')}</div></div>
+ <div class="row" style="margin-top:12px"><button type="button" class="pri" data-act="rec">เทียบผลกระทบยอด</button></div>`;
+}
+
 function viewHome(){
  if(!S.en.length)return `<div class="card"><h2>ยังไม่มีรายการค้า</h2><p>กดปุ่ม <b>โหลดตัวอย่าง</b> ด้านบนเพื่อดูรายการค้าตัวอย่าง หรือเริ่มจากแท็บ <a href="#setup">ตั้งค่า</a> เพื่อกำหนดชื่อกิจการ ผังบัญชี และรายชื่อลูกหนี้/เจ้าหนี้ แล้วบันทึกในสมุดรายวันแต่ละเล่ม</p></div>`;
  const c=k=>post.en.filter(e=>e.j===k).length;
@@ -332,32 +364,32 @@ const JT={buy:'P',sell:'S',receive:'CR',pay:'CP',general:'GJ'};
 function render(){
  post=doPost();renderHead();
  const app=document.getElementById('app'),j=JT[tab];
- app.innerHTML=j?`<div class="two"><div>${formFor(j)}</div>${bookFor(j)}</div>`:tab==='ledger'?viewLedger():tab==='ar'?viewSub('ar'):tab==='ap'?viewSub('ap'):tab==='trial'?viewTrial():tab==='setup'?viewSetup():viewHome();
+ app.innerHTML=j?`<div class="two"><div>${formFor(j)}</div>${bookFor(j)}</div>`:tab==='ledger'?viewLedger():tab==='ar'?viewSub('ar'):tab==='ap'?viewSub('ap'):tab==='trial'?viewTrial():tab==='check'?viewCheck():tab==='setup'?viewSetup():viewHome();
  if(j==='GJ')gjTotals();
 }
-function route(){const h=location.hash.slice(1);tab=h==='home'||JT[h]||['ledger','ar','ap','trial','setup'].includes(h)?h:'home';render()}
+function route(){const h=location.hash.slice(1);tab=h==='home'||JT[h]||['ledger','ar','ap','trial','check','setup'].includes(h)?h:'home';render()}
 
 /* ---------- ตัวอย่างรายการค้า (AI เสนอ) ---------- */
 function sample(){
- S=fresh();S.name='ร้านเครื่องเขียน';S.period='มกราคม 2569';
- S.cus=[{id:'c1',name:'ร้านเรียนดี'},{id:'c2',name:'โรงเรียนบ้านสวน'}];S.cre=[{id:'v1',name:'บจก. กระดาษไทย'},{id:'v2',name:'หจก. ปากกาสยาม'}];
+ S=fresh();S.name='บจก. รอยหมึก';S.acc.find(a=>a.no==='301').name='ทุนเรือนหุ้น';S.acc.find(a=>a.no==='302').name='เงินปันผลจ่าย';S.period='มกราคม 2569';
+ S.cus=[{id:'c1',name:'ร้านลูกค้า ก'},{id:'c2',name:'ร้านลูกค้า ข'}];S.cre=[{id:'v1',name:'ผู้จำหน่าย ก'},{id:'v2',name:'ผู้จำหน่าย ข'}];
  const d=x=>'2026-01-'+String(x).padStart(2,'0'),a={ai:true,doc:''};
  const list=[
-  B.CR({...a,date:d(2),kind:'other',other:'301',amt:200000,desc:'เจ้าของนำเงินสดมาลงทุน',reason:'เป็นการรับเงินสด จึงบันทึกสมุดรายวันรับเงิน เครดิตบัญชีทุนในช่องบัญชีอื่น'}),
+  B.CR({...a,date:d(2),kind:'other',other:'301',amt:200000,desc:'ออกหุ้นสามัญจำหน่ายได้รับเงินสด',reason:'เป็นการรับเงินสด จึงบันทึกสมุดรายวันรับเงิน เครดิตบัญชีทุนเรือนหุ้นในช่องบัญชีอื่น'}),
   B.CP({...a,date:d(3),kind:'other',other:'111',amt:30000,desc:'ซื้ออุปกรณ์สำนักงานเป็นเงินสด',reason:'จ่ายเงินสดออก จึงบันทึกสมุดรายวันจ่ายเงิน เดบิตอุปกรณ์สำนักงานในช่องบัญชีอื่น'}),
-  B.P({...a,date:d(4),doc:'INV-001',party:'v1',terms:'2/10, n/30',amt:40000,desc:'ซื้อสินค้าเชื่อจาก บจก. กระดาษไทย',reason:'ซื้อสินค้าเพื่อขายเป็นเงินเชื่อ จึงบันทึกสมุดรายวันซื้อ'}),
-  B.P({...a,date:d(5),doc:'INV-002',party:'v2',terms:'n/30',amt:25000,desc:'ซื้อสินค้าเชื่อจาก หจก. ปากกาสยาม',reason:'ซื้อสินค้าเพื่อขายเป็นเงินเชื่อ จึงบันทึกสมุดรายวันซื้อ'}),
-  B.GJ({...a,date:d(6),doc:'DN-001',desc:'ส่งคืนสินค้าชำรุดให้ บจก. กระดาษไทย',lines:[L('201',2000,0,'v1'),L('502',0,2000)],reason:'ส่งคืนสินค้าไม่มีการรับจ่ายเงินและไม่ใช่การซื้อขายเชื่อ จึงบันทึกสมุดรายวันทั่วไป'}),
-  B.S({...a,date:d(8),doc:'IV-001',party:'c1',terms:'1/10, n/30',amt:18000,desc:'ขายสินค้าเชื่อให้ ร้านเรียนดี',reason:'ขายสินค้าเป็นเงินเชื่อ จึงบันทึกสมุดรายวันขาย'}),
-  B.S({...a,date:d(10),doc:'IV-002',party:'c2',terms:'n/30',amt:22000,desc:'ขายสินค้าเชื่อให้ โรงเรียนบ้านสวน',reason:'ขายสินค้าเป็นเงินเชื่อ จึงบันทึกสมุดรายวันขาย'}),
-  B.GJ({...a,date:d(11),doc:'CN-001',desc:'โรงเรียนบ้านสวนส่งคืนสินค้าผิดรุ่น',lines:[L('402',1000,0),L('103',0,1000,'c2')],reason:'รับคืนสินค้าไม่มีการรับจ่ายเงิน จึงบันทึกสมุดรายวันทั่วไป'}),
-  B.CP({...a,date:d(13),kind:'payap',party:'v1',amt:38000,disc:760,desc:'จ่ายชำระหนี้ บจก. กระดาษไทย ได้ส่วนลด 2%',reason:'จ่ายเงินสดชำระหนี้ จึงบันทึกสมุดรายวันจ่ายเงิน (ชำระภายใน 10 วันได้ส่วนลด 2% ของ 38,000)'}),
+  B.P({...a,date:d(4),doc:'INV-001',party:'v1',terms:'2/10, n/30',amt:40000,desc:'ซื้อสินค้าเชื่อจาก ผู้จำหน่าย ก',reason:'ซื้อสินค้าเพื่อขายเป็นเงินเชื่อ จึงบันทึกสมุดรายวันซื้อ'}),
+  B.P({...a,date:d(5),doc:'INV-002',party:'v2',terms:'n/30',amt:25000,desc:'ซื้อสินค้าเชื่อจาก ผู้จำหน่าย ข',reason:'ซื้อสินค้าเพื่อขายเป็นเงินเชื่อ จึงบันทึกสมุดรายวันซื้อ'}),
+  B.GJ({...a,date:d(6),doc:'DN-001',desc:'ส่งคืนสินค้าชำรุดให้ ผู้จำหน่าย ก',lines:[L('201',2000,0,'v1'),L('502',0,2000)],reason:'ส่งคืนสินค้าไม่มีการรับจ่ายเงินและไม่ใช่การซื้อขายเชื่อ จึงบันทึกสมุดรายวันทั่วไป'}),
+  B.S({...a,date:d(8),doc:'IV-001',party:'c1',terms:'1/10, n/30',amt:18000,desc:'ขายสินค้าเชื่อให้ ร้านลูกค้า ก',reason:'ขายสินค้าเป็นเงินเชื่อ จึงบันทึกสมุดรายวันขาย'}),
+  B.S({...a,date:d(10),doc:'IV-002',party:'c2',terms:'n/30',amt:22000,desc:'ขายสินค้าเชื่อให้ ร้านลูกค้า ข',reason:'ขายสินค้าเป็นเงินเชื่อ จึงบันทึกสมุดรายวันขาย'}),
+  B.GJ({...a,date:d(11),doc:'CN-001',desc:'ร้านลูกค้า ขส่งคืนสินค้าผิดรุ่น',lines:[L('402',1000,0),L('103',0,1000,'c2')],reason:'รับคืนสินค้าไม่มีการรับจ่ายเงิน จึงบันทึกสมุดรายวันทั่วไป'}),
+  B.CP({...a,date:d(13),kind:'payap',party:'v1',amt:38000,disc:760,desc:'จ่ายชำระหนี้ ผู้จำหน่าย ก ได้ส่วนลด 2%',reason:'จ่ายเงินสดชำระหนี้ จึงบันทึกสมุดรายวันจ่ายเงิน (ชำระภายใน 10 วันได้ส่วนลด 2% ของ 38,000)'}),
   B.CR({...a,date:d(15),kind:'cashsale',amt:12000,desc:'ขายสินค้าเป็นเงินสด',reason:'ได้รับเงินสดจากการขาย จึงบันทึกสมุดรายวันรับเงิน'}),
-  B.CR({...a,date:d(17),kind:'collect',party:'c1',amt:18000,disc:180,desc:'รับชำระหนี้จาก ร้านเรียนดี ให้ส่วนลด 1%',reason:'รับเงินสดชำระหนี้ จึงบันทึกสมุดรายวันรับเงิน (ชำระภายใน 10 วันจึงให้ส่วนลด 1%)'}),
+  B.CR({...a,date:d(17),kind:'collect',party:'c1',amt:18000,disc:180,desc:'รับชำระหนี้จาก ร้านลูกค้า ก ให้ส่วนลด 1%',reason:'รับเงินสดชำระหนี้ จึงบันทึกสมุดรายวันรับเงิน (ชำระภายใน 10 วันจึงให้ส่วนลด 1%)'}),
   B.CP({...a,date:d(20),kind:'cashpurchase',amt:8000,desc:'ซื้อสินค้าเป็นเงินสด',reason:'จ่ายเงินสดซื้อสินค้า จึงบันทึกสมุดรายวันจ่ายเงิน ช่องซื้อ'}),
-  B.GJ({...a,date:d(22),doc:'BL-031',desc:'ซื้อวัสดุสำนักงานเป็นเงินเชื่อจากร้านออฟฟิศมาร์ท',lines:[L('105',3000,0),L('202',0,3000)],reason:'ซื้อเชื่อแต่ไม่ใช่สินค้าเพื่อขาย จึงใช้สมุดรายวันซื้อไม่ได้ บันทึกสมุดรายวันทั่วไป'}),
+  B.GJ({...a,date:d(22),doc:'BL-031',desc:'ซื้อวัสดุสำนักงานเป็นเงินเชื่อจากร้านวัสดุ ค',lines:[L('105',3000,0),L('202',0,3000)],reason:'ซื้อเชื่อแต่ไม่ใช่สินค้าเพื่อขาย จึงใช้สมุดรายวันซื้อไม่ได้ บันทึกสมุดรายวันทั่วไป'}),
   B.CP({...a,date:d(25),kind:'other',other:'511',amt:9000,desc:'จ่ายเงินเดือนพนักงาน',reason:'จ่ายเงินสด จึงบันทึกสมุดรายวันจ่ายเงิน'}),
-  B.CR({...a,date:d(30),kind:'collect',party:'c2',amt:15000,disc:0,desc:'รับชำระหนี้บางส่วนจาก โรงเรียนบ้านสวน',reason:'รับเงินสดชำระหนี้ จึงบันทึกสมุดรายวันรับเงิน'}),
+  B.CR({...a,date:d(30),kind:'collect',party:'c2',amt:15000,disc:0,desc:'รับชำระหนี้บางส่วนจาก ร้านลูกค้า ข',reason:'รับเงินสดชำระหนี้ จึงบันทึกสมุดรายวันรับเงิน'}),
  ];
  const nn={CR:['RV',0],CP:['PV',0],GJ:['JV',0]};for(const e of list){const q=nn[e.j];if(q){q[1]++;if(!e.doc)e.doc=q[0]+'-'+String(q[1]).padStart(3,'0')}e.id=S.seq++;S.en.push(e)}lastDate=d(31);gjRows=[];save();location.hash='#home';render();
 }
@@ -371,6 +403,9 @@ document.addEventListener('click',ev=>{
  else if(act==='del'){if(arm(b,'ยืนยันลบ?')){S.en=S.en.filter(e=>e.id!==+b.dataset.id);save();render()}}
  else if(act==='gjadd'){gjRows.push({a:'',s:'',dr:'',cr:''});keepForm();render()}
  else if(act==='gjdel'){gjRows.splice(+b.dataset.i,1);keepForm();render()}
+ else if(act==='chk'){S.chk[+b.dataset.k].show=true;save();render()}
+ else if(act==='chkclr'){S.chk[+b.dataset.k]=blankChk();save();render()}
+ else if(act==='rec'){S.recShow=true;save();render()}
  else if(act==='jump'){ev.preventDefault();document.getElementById(b.dataset.to)?.scrollIntoView({behavior:'smooth'})}
  else if(act==='copy'){const t=document.getElementById('bk');t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>{b.textContent='คัดลอกแล้ว'},()=>{b.textContent='เลือกข้อความแล้ว กด Ctrl+C'})}
  else if(act==='import'){const m=document.getElementById('impMsg');try{const o=JSON.parse(document.getElementById('imp').value);if(!Array.isArray(o.en)||!Array.isArray(o.acc))throw 0;S=Object.assign(fresh(),o);save();render()}catch(e){m.textContent='ข้อมูลไม่ถูกต้อง'}}
@@ -382,7 +417,10 @@ document.addEventListener('change',ev=>{
  if(t.name==='kind'){t.form.dataset.kind=t.value;return}
  const tr=t.closest('tr[data-i]');if(tr&&t.dataset.f==='a'){const r=gjRows[+tr.dataset.i];r.a=t.value;r.s='';keepForm();render()}
 });
-document.addEventListener('input',ev=>{const t=ev.target,tr=t.closest('tr[data-i]');if(tr&&t.dataset.f){gjRows[+tr.dataset.i][t.dataset.f]=t.value;gjTotals()}});
+document.addEventListener('input',ev=>{const t=ev.target;
+ if(t.dataset.rc!==undefined){S.rec[t.dataset.rc]=t.value;save();return}
+ const ck=t.closest('.chk');if(ck&&t.dataset.c){const c=S.chk[+ck.dataset.k],r=t.closest('tr[data-r]');if(r)c.rows[+r.dataset.r][t.dataset.c]=t.value;else c[t.dataset.c]=t.value;c.show=false;save();return}
+ const tr=t.closest('tr[data-i]');if(tr&&t.dataset.f){gjRows[+tr.dataset.i][t.dataset.f]=t.value;gjTotals()}});
 document.addEventListener('submit',ev=>{
  ev.preventDefault();const f=ev.target;
  if(f.dataset.j){submit(f);return}
