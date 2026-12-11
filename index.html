@@ -309,10 +309,10 @@ function viewTrial(){
 
 function viewHome(){
  if(!S.en.length)return `<div class="card"><h2>ยังไม่มีรายการค้า</h2><p>กดปุ่ม <b>โหลดตัวอย่าง</b> ด้านบนเพื่อดูรายการค้าตัวอย่าง หรือเริ่มจากแท็บ <a href="#setup">ตั้งค่า</a> เพื่อกำหนดชื่อกิจการ ผังบัญชี และรายชื่อลูกหนี้/เจ้าหนี้ แล้วบันทึกในสมุดรายวันแต่ละเล่ม</p></div>`;
- const c=k=>post.en.filter(e=>e.j===k).length,all=Object.keys(JN).every(k=>c(k));
+ const c=k=>post.en.filter(e=>e.j===k).length;
  return `
  <h2>รายการค้าทั้งหมด</h2><p class="hint">เรียงตามวันที่ พร้อมสมุดที่บันทึกและเหตุผล</p>
- <div class="cnt">${Object.keys(JN).map(k=>`<div><span class="mute">${JN[k][0]}</span><b>${c(k)}</b></div>`).join('')}<div><span class="mute">รวม (ต้องอย่างน้อย 15 และครบ 5 เล่ม)</span><b>${S.en.length} ${S.en.length>=15&&all?'<span class="tag ok">ครบ</span>':'<span class="tag red">ยังไม่ครบ</span>'}</b></div></div>
+ <div class="cnt">${Object.keys(JN).map(k=>`<div><span class="mute">${JN[k][0]}</span><b>${c(k)}</b></div>`).join('')}</div>
  <table class="stack"><thead><tr><th>ที่</th><th>วันที่</th><th>รายการค้า</th><th>สมุดที่บันทึก</th><th class="n">จำนวนเงิน</th><th>เหตุผล</th></tr></thead><tbody>${post.en.map((e,i)=>`<tr><td>${i+1}</td><td style="white-space:nowrap">${fd(e.date)}</td><td>${esc(e.desc)}</td><td><a href="#${JN[e.j][2]}">${JN[e.j][0]}</a> <span class="mute">หน้า ${esc(e.pg)}</span></td><td class="n">${f2(Math.max(sumDr(e),sumCr(e)))}</td><td>${esc(e.reason)}</td></tr>`).join('')}</tbody></table>`;
 }
 function viewSetup(){
